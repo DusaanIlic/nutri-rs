@@ -9,17 +9,24 @@ type FoodCalculatorProps = {
 }
 
 function FoodCalculator({onAddFood, }: FoodCalculatorProps) {
-    const [selectedFoodId, setSelectedFoodId] = useState(1);
+    const [selectedFoodId, setSelectedFoodId] = useState<number | null>(null);
     const [grams, setGrams] = useState<string>("100");
     const [selectedMeal, setSelectedMeal] = useState<Meal>("breakfast");
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const normalizedSearch = searchTerm.trim().toLocaleLowerCase("sr-RS");
+
+    const filteredFoods = normalizedSearch
+        ? foods.filter((food) =>
+            food.name
+                .toLocaleLowerCase("sr-RS")
+                .includes(normalizedSearch)
+        ) 
+        : [];
 
     const selectedFood = foods.find(
         (food) => food.id === selectedFoodId
     );
-
-    if(!selectedFood){
-        return <p>Namirnica nije pronađena.</p>;
-    }
 
     const gramsNumber = Math.max(0, Number(grams) || 0);
     const ratio = gramsNumber / 100;
@@ -29,12 +36,12 @@ function FoodCalculator({onAddFood, }: FoodCalculatorProps) {
         gramsNumber > 0;
 
     const calories = Math.round(
-        selectedFood.calories * ratio
+        (selectedFood?.calories ?? 0) * ratio
     );
 
-    const protein = (selectedFood.protein * ratio).toFixed(1);
-    const carbs = (selectedFood.carbs * ratio).toFixed(1);
-    const fat = (selectedFood.fat * ratio).toFixed(1);
+    const protein = (selectedFood?.protein ?? 0) * ratio;
+    const carbs = (selectedFood?.carbs ?? 0) * ratio;
+    const fat = (selectedFood?.fat ?? 0) * ratio;
 
     return(
         <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
@@ -47,21 +54,75 @@ function FoodCalculator({onAddFood, }: FoodCalculatorProps) {
             </p>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label htmlFor="food" className="mb-2 block text-sm font-medium">
+                <div className="relative">
+                    <label
+                        htmlFor="food-search"
+                        className="mb-2 block text-sm font-medium"
+                    >
                         Namirnica
                     </label>
 
-                    <select id="food" value={selectedFoodId}
-                    onChange={(event) => setSelectedFoodId(Number(event.target.value))}
-                    className="w-full rounded-xl border border-gray-300 bg-white p-3">
-                        {foods.map((food) => (
-                            <option key={food.id} value={food.id}>
-                                {food.name}
-                            </option>
-                        ))}
-                    </select>
+                    <input
+                        id="food-search"
+                        type="search"
+                        value={searchTerm}
+                        onChange={(event) => {
+                        setSearchTerm(event.target.value);
+                        setSelectedFoodId(null);
+                        }}
+                        placeholder="Pretraži namirnice..."
+                        autoComplete="off"
+                        className="w-full rounded-xl border border-gray-300 bg-white p-3 outline-none focus:border-[#169b74] focus:ring-2 focus:ring-[#169b74]/20"
+                    />
+
+                    {normalizedSearch !== "" && selectedFoodId === null && (
+                        <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
+                        {filteredFoods.length === 0 ? (
+                            <p className="p-4 text-sm text-gray-500">
+                            Nema pronađenih namirnica.
+                            </p>
+                        ) : (    
+                         <>
+                            <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-4 py-3">
+                                <span className="text-xs font-medium text-gray-600">
+                                Rezultati pretrage
+                                </span>
+
+                                <span className="text-xs text-gray-400">
+                                {filteredFoods.length}{" "}
+                                {filteredFoods.length === 1 ? "rezultat" : "rezultata"}
+                                </span>
+                            </div>
+
+                            <ul className="max-h-60 overflow-y-auto">
+                                {filteredFoods.slice(0, 6).map((food) => (
+                                <li key={food.id}>
+                                    <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedFoodId(food.id);
+                                        setSearchTerm(food.name);
+                                    }}
+                                    className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-[#F3F4F6]"
+                                    >
+                                    <span className="font-medium">
+                                        {food.name}
+                                    </span>
+
+                                    <span className="text-xs text-gray-500">
+                                        {food.calories} kcal / 100 g
+                                    </span>
+                                    </button>
+                                </li>
+                                ))}
+                            </ul>
+                        </>
+
+                        )}
+                        </div>
+                    )}
                 </div>
+
                 
                 <div>
                     <label htmlFor="grams" className="mb-2 block text-sm font-medium">
@@ -100,33 +161,41 @@ function FoodCalculator({onAddFood, }: FoodCalculatorProps) {
             </div>
 
 
-            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <div className="rounded-xl bg-gray-50 p-4">
-                    <p className="text-sm text-gray-500">Kalorije</p>
-                    <p className="mt-2 text-xl font-bold">{calories} kcal</p>
-                </div>
-                
-                <div className="rounded-xl bg-gray-50 p-4">
-                    <p className="text-sm text-gray-500">Proteini</p>
-                    <p className="mt-2 text-xl font-bold">{protein} g</p>
+            {selectedFood ? (
+            <>
+                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    <div className="rounded-xl bg-gray-50 p-4">
+                        <p className="text-sm text-gray-500">Kalorije</p>
+                        <p className="mt-2 text-xl font-bold">{calories} kcal</p>
+                    </div>
+                    
+                    <div className="rounded-xl bg-gray-50 p-4">
+                        <p className="text-sm text-gray-500">Proteini</p>
+                        <p className="mt-2 text-xl font-bold">{protein} g</p>
+                    </div>
+
+                    <div className="rounded-xl bg-gray-50 p-4">
+                        <p className="text-sm text-gray-500">UH</p>
+                        <p className="mt-2 text-xl font-bold">{carbs} g</p>
+                    </div>
+
+                    <div className="rounded-xl bg-gray-50 p-4">
+                        <p className="text-sm text-gray-500">Masti</p>
+                        <p className="mt-2 text-xl font-bold">{fat} g</p>
+                    </div>
                 </div>
 
-                <div className="rounded-xl bg-gray-50 p-4">
-                    <p className="text-sm text-gray-500">UH</p>
-                    <p className="mt-2 text-xl font-bold">{carbs} g</p>
-                </div>
-
-                <div className="rounded-xl bg-gray-50 p-4">
-                    <p className="text-sm text-gray-500">Masti</p>
-                    <p className="mt-2 text-xl font-bold">{fat} g</p>
-                </div>
-            </div>
-
-            <button type="button" onClick={() => onAddFood(selectedFood, gramsNumber, selectedMeal)}
-                disabled={!isValidGrams} 
-                className="mt-6 w-full cursor-pointer rounded-xl bg-[#169b74] py-5 py-3 font-medium text-white transition-colors hover:bg-[#128563] disabled:cursor-not-allowed disabled:opacity-50">
-                + Dodaj u dnevnik
-            </button>
+                <button type="button" onClick={() => onAddFood(selectedFood, gramsNumber, selectedMeal)}
+                    disabled={!isValidGrams} 
+                    className="mt-6 w-full cursor-pointer rounded-xl bg-[#169b74] py-5 py-3 font-medium text-white transition-colors hover:bg-[#128563] disabled:cursor-not-allowed disabled:opacity-50">
+                    + Dodaj u dnevnik
+                </button>
+              </>
+            ) : (
+            <p className="mt-6 text-sm text-gray-500">
+                Izaberi namirnicu da vidiš nutritivne vrednosti.
+            </p>
+            )}
         </section>
     );
 }
