@@ -17,9 +17,6 @@ function FoodDiary({
 }: FoodDiaryProps) {
   return (
     <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
-      <h2 className="text-xl font-bold">
-        Dnevnik ishrane
-      </h2>
 
       <p className="mt-1 text-sm text-gray-500">
         Ukupno {entries.length}{" "}
