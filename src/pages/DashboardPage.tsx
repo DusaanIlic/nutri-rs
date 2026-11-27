@@ -1,5 +1,7 @@
 import CalorieSummary from "../components/CalorieSummary";
 import MacroProgress from "../components/MacroProgress";
+import MealOverview from "../components/MealOverview";
+import type { DiaryEntry } from "../types/diary";
 
 type NutrtionTotals = {
     calories: number;
@@ -11,11 +13,13 @@ type NutrtionTotals = {
 type DashboardPageProps = {
     dailyCalories: number;
     totals: NutrtionTotals;
+    entries: DiaryEntry[];
 };
 
 function DashboardPage({
   dailyCalories,
   totals,
+  entries,
 }: DashboardPageProps) {
   return (
     <div>
@@ -66,6 +70,8 @@ function DashboardPage({
           </div>
         </section>
       </div>
+
+      <MealOverview entries={entries}/>
     </div>
   );
 }

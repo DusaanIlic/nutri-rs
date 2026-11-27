@@ -171,6 +171,7 @@ return (
           <DashboardPage
             dailyCalories={dailyCalories}
             totals={totals}
+            entries={selectedDayEntries}
           />
         }
       />
