@@ -3,6 +3,7 @@ import { foods } from "../data/foods";
 import type { Food } from "../data/foods";
 import type { Meal } from "../data/meals";
 import { mealOptions } from "../data/meals";
+import { toast } from "sonner";
 
 type FoodCalculatorProps = {
     onAddFood: (food: Food, grams: number, meal: Meal) => void;
@@ -10,7 +11,7 @@ type FoodCalculatorProps = {
 
 function FoodCalculator({onAddFood, }: FoodCalculatorProps) {
     const [selectedFoodId, setSelectedFoodId] = useState<number | null>(null);
-    const [grams, setGrams] = useState<string>("100");
+    const [grams, setGrams] = useState<string>("");
     const [selectedMeal, setSelectedMeal] = useState<Meal>("breakfast");
     const [searchTerm, setSearchTerm] = useState("");
 
@@ -42,6 +43,29 @@ function FoodCalculator({onAddFood, }: FoodCalculatorProps) {
     const protein = (selectedFood?.protein ?? 0) * ratio;
     const carbs = (selectedFood?.carbs ?? 0) * ratio;
     const fat = (selectedFood?.fat ?? 0) * ratio;
+
+    function handleAddFoodClick(){
+        if(!selectedFood) {
+            toast.error("Prvo izaberi namirnicu.");
+            return;
+        }
+
+        if(!isValidGrams) {
+            toast.error("Unesi ispravnu količinu u gramima.");
+            return;
+        }
+
+        onAddFood(selectedFood, gramsNumber, selectedMeal);
+
+        toast.success("Namirnica je dodata u dnevnik!", {
+            description: `${selectedFood.name} - ${gramsNumber}`,
+        });
+
+        setSelectedFoodId(null);
+        setSearchTerm("");
+        setGrams("");
+        setSelectedMeal("breakfast");
+    }
 
     return(
         <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
@@ -185,9 +209,11 @@ function FoodCalculator({onAddFood, }: FoodCalculatorProps) {
                     </div>
                 </div>
 
-                <button type="button" onClick={() => onAddFood(selectedFood, gramsNumber, selectedMeal)}
-                    disabled={!isValidGrams} 
-                    className="mt-6 w-full cursor-pointer rounded-xl bg-[#169b74] py-5 py-3 font-medium text-white transition-colors hover:bg-[#128563] disabled:cursor-not-allowed disabled:opacity-50">
+                <button
+                    type="button"
+                    onClick={handleAddFoodClick}
+                    className="mt-6 w-full cursor-pointer rounded-xl bg-[#169b74] px-5 py-3 font-medium text-white transition-colors hover:bg-[#128563]"
+                    >
                     + Dodaj u dnevnik
                 </button>
               </>
