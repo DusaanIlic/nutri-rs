@@ -2,6 +2,7 @@ import CalorieSummary from "../components/CalorieSummary";
 import MacroProgress from "../components/MacroProgress";
 import MealOverview from "../components/MealOverview";
 import type { DiaryEntry } from "../types/diary";
+import type { Goals } from "../types/goals";
 
 type NutrtionTotals = {
     calories: number;
@@ -11,13 +12,13 @@ type NutrtionTotals = {
 };
 
 type DashboardPageProps = {
-    dailyCalories: number;
+    goals: Goals;
     totals: NutrtionTotals;
     entries: DiaryEntry[];
 };
 
 function DashboardPage({
-  dailyCalories,
+  goals,
   totals,
   entries,
 }: DashboardPageProps) {
@@ -37,7 +38,7 @@ function DashboardPage({
 
       <div className="mt-8 grid gap-6 xl:grid-cols-2">
         <CalorieSummary
-          target={dailyCalories}
+          target={goals.calories}
           consumed={Math.round(totals.calories)}
         />
 
@@ -50,21 +51,21 @@ function DashboardPage({
             <MacroProgress
               label="Proteini"
               consumed={Number(totals.protein.toFixed(1))}
-              target={140}
+              target={goals.protein}
               color="#159d82"
             />
 
             <MacroProgress
               label="Ugljeni hidrati"
               consumed={Number(totals.carbs.toFixed(1))}
-              target={250}
+              target={goals.carbs}
               color="#e6a75c"
             />
 
             <MacroProgress
               label="Masti"
               consumed={Number(totals.fat.toFixed(1))}
-              target={70}
+              target={goals.fat}
               color="#9674d1"
             />
           </div>

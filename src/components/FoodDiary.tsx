@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { BookOpen, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import DiaryEntryItem from "./DiaryEntryItem";
 import { mealOptions } from "../data/meals";
@@ -34,6 +35,7 @@ function FoodDiary({
   function handleConfirmDeleteAll() {
     onDeleteAll();
     setShowDeleteConfirm(false);
+    toast.success("Svi unosi za izabrani dan su obrisani");
   }
 
   return (

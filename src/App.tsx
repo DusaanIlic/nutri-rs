@@ -6,12 +6,16 @@ import AppLayout from "./components/layout/AppLayout";
 import DashboardPage from "./pages/DashboardPage";
 import FoodCalculator from "./components/FoodCalculator";
 import FoodDiary from "./components/FoodDiary";
+import GoalsPage from "./pages/GoalsPage";
 
 import type { Food } from "./data/foods";
 import type { Meal } from "./data/meals";
 import type { DiaryEntry } from "./types/diary";
+import { DEFAULT_GOALS } from "./types/goals";
+import type { Goals } from "./types/goals"
 
 const STORAGE_KEY = "nutrirs-diary-v1";
+const GOALS_STORAGE_KEY = "nutrirs-goals-v1";
 
 function getLocalDate(){
   const today = new Date();
@@ -23,8 +27,63 @@ function getLocalDate(){
   return `${year}-${month}-${day}`;
 }
 
+
+
+function loadGoals(): Goals {
+  try {
+    const saved = localStorage.getItem(
+      GOALS_STORAGE_KEY
+    );
+
+    if (!saved) {
+      return DEFAULT_GOALS;
+    }
+
+    const parsed: unknown = JSON.parse(saved);
+
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
+      return DEFAULT_GOALS;
+    }
+
+    const candidate = parsed as Partial<Goals>;
+
+    const keys: (keyof Goals)[] = [
+      "calories",
+      "protein",
+      "carbs",
+      "fat",
+    ];
+
+    const isValid = keys.every((key) => {
+      const value = candidate[key];
+
+      return (
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        value > 0 &&
+        (key !== "calories" || Number.isInteger(value))
+      );
+    });
+
+    return isValid
+      ? (candidate as Goals)
+      : DEFAULT_GOALS;
+  } catch (error) {
+    console.error(
+      "Greška pri učitavanju ciljeva:",
+      error
+    );
+
+    return DEFAULT_GOALS;
+  }
+}
+
 function App(){
-  const dailyCalories = 2100;
+  const [goals, setGoals] = useState<Goals>(loadGoals);
   
   const [diary, setDiary] = useState<DiaryEntry[]>(() => {
     try {
@@ -124,6 +183,27 @@ function App(){
   );
 
 
+function handleSaveGoals(nextGoals: Goals): boolean {
+  try {
+    localStorage.setItem(
+      GOALS_STORAGE_KEY,
+      JSON.stringify(nextGoals)
+    );
+
+    setGoals(nextGoals);
+
+    return true;
+  } catch (error) {
+    console.error(
+      "Greška pri čuvanju ciljeva:",
+      error
+    );
+
+    return false;
+  }
+}
+
+
 return (
   <AppLayout>
     {/* Izbor datuma dostupan na svim stranicama */}
@@ -172,7 +252,7 @@ return (
         path="/"
         element={
           <DashboardPage
-            dailyCalories={dailyCalories}
+            goals={goals}
             totals={totals}
             entries={selectedDayEntries}
           />
@@ -225,18 +305,13 @@ return (
       <Route
         path="/ciljevi"
         element={
-          <section className="rounded-3xl bg-white p-8 shadow-sm">
-            <h1 className="text-3xl font-bold">
-              Moji ciljevi
-            </h1>
-
-            <p className="mt-3 text-gray-500">
-              Ovde ćemo uskoro omogućiti podešavanje
-              kalorijskih i nutritivnih ciljeva.
-            </p>
-          </section>
+          <GoalsPage
+            goals={goals}
+            onSave={handleSaveGoals}
+          />
         }
       />
+
 
       {/* Nepostojeca putanja */}
       <Route
