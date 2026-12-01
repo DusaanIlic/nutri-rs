@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router";
+import { toast } from "sonner";
 
 import AppLayout from "./components/layout/AppLayout";
 import DashboardPage from "./pages/DashboardPage";
@@ -73,6 +74,8 @@ function App(){
     setDiary((previous) =>
       previous.filter((entry) => entry.id !== id)
     );
+
+    toast.success("Unos je uspešno obrisan iz dnevnika.")
   }
 
   function handleUpdateFood(id: string, grams: number){
@@ -208,6 +211,7 @@ return (
             </p>
 
             <FoodDiary
+              key={selectedDate}
               entries={selectedDayEntries}
               onDelete={handleDeleteFood}
               onDeleteAll={handleDeleteAllFood}
