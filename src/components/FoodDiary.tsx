@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import DiaryEntryItem from "./DiaryEntryItem";
 import { mealOptions } from "../data/meals";
 import type { DiaryEntry } from "../types/diary";
+import { calculateDiaryTotals } from "../utils/nutrition";
 
 type FoodDiaryProps = {
   entries: DiaryEntry[];
@@ -24,12 +25,7 @@ function FoodDiary({
     useState(false);
 
   const totalCalories = Math.round(
-    entries.reduce(
-      (total, entry) =>
-        total +
-        entry.food.calories * (entry.grams / 100),
-      0
-    )
+    calculateDiaryTotals(entries).calories
   );
 
   function handleConfirmDeleteAll() {
@@ -102,12 +98,7 @@ function FoodDiary({
               }
 
               const mealCalories = Math.round(
-                mealEntries.reduce(
-                  (total, entry) =>
-                    total +
-                    entry.food.calories * (entry.grams / 100),
-                  0
-                )
+                calculateDiaryTotals(mealEntries).calories
               );
 
               return (

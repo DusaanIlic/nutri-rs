@@ -1,8 +1,8 @@
-
 import { Link } from "react-router";
 
 import { mealOptions } from "../data/meals";
 import type { DiaryEntry } from "../types/diary";
+import { calculateDiaryTotals } from "../utils/nutrition";
 
 type MealOverviewProps = {
   entries: DiaryEntry[];
@@ -42,15 +42,9 @@ function MealOverview({
             (entry) => entry.meal === meal.id
           );
 
-          const calories = mealEntries.reduce(
-            (total, entry) => {
-              return (
-                total +
-                entry.food.calories * (entry.grams / 100)
-              );
-            },
-            0
-          );
+          const calories = calculateDiaryTotals(
+            mealEntries
+          ).calories;
 
           return (
             <div

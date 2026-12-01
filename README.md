@@ -1,32 +1,48 @@
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+# NutriRS
 
-Currently, two official plugins are available:
+A nutrition tracking web application built with
+React and TypeScript, focused on food products
+available in Serbia.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Calorie and macronutrient tracking
+- Food search and nutritional calculations
+- Food diary organized by meals and dates
+- Add, edit, and delete food entries
+- Customizable daily nutrition goals
+- Local data persistence
+- Responsive desktop and mobile interface
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the Oxlint configuration
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- Sonner
+- Vitest
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Getting Started
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+1. Clone the repository.
+2. Install dependencies:
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+   npm install
+
+3. Start the development server:
+
+   npm run dev
+
+## Project Status
+
+NutriRS is currently in active development.
+
+The application uses sample food data and
+browser localStorage.
+
+Backend services, user authentication,
+a larger food database, and mobile apps
+are planned for future development.

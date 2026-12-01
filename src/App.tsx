@@ -13,6 +13,7 @@ import type { Meal } from "./data/meals";
 import type { DiaryEntry } from "./types/diary";
 import { DEFAULT_GOALS } from "./types/goals";
 import type { Goals } from "./types/goals"
+import { calculateDiaryTotals } from "./utils/nutrition";
 
 const STORAGE_KEY = "nutrirs-diary-v1";
 const GOALS_STORAGE_KEY = "nutrirs-goals-v1";
@@ -156,31 +157,7 @@ function App(){
     (entry) => entry.date === selectedDate
   );
 
-  const totals = selectedDayEntries.reduce(
-    (total, entry) =>  {
-      const ratio = entry.grams / 100;
-
-      return{
-        calories:
-          total.calories + entry.food.calories * ratio,
-
-        protein:
-          total.protein + entry.food.protein * ratio,
-
-        carbs:
-          total.carbs + entry.food.carbs * ratio,
-
-        fat:
-          total.fat + entry.food.fat * ratio,
-      };
-    },
-    {
-      calories: 0,
-      protein: 0,
-      carbs: 0,
-      fat: 0,
-    }
-  );
+ const totals = calculateDiaryTotals(selectedDayEntries);
 
 
 function handleSaveGoals(nextGoals: Goals): boolean {
